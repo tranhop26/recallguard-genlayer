@@ -1,0 +1,25 @@
+import { createAccount, createClient } from "genlayer-js";
+import { testnetBradbury } from "genlayer-js/chains";
+import type { TransactionHash } from "genlayer-js/types";
+import { DEFAULT_MANIFEST_PATH, readManifest, requirePrivateKey, waitForFinalizedSuccess } from "./release.js";
+import { KUBOTA_PRODUCT, KUBOTA_URL, assertSampleReadback } from "./sample.js";
+
+const manifest = await readManifest(process.argv[2] ?? DEFAULT_MANIFEST_PATH);
+const registrar = createAccount(requirePrivateKey("GENLAYER_PRIVATE_KEY"));
+const trigger = createAccount(requirePrivateKey("RECALLGUARD_TRIGGER_PRIVATE_KEY"));
+if (registrar.address === trigger.address) throw new Error("registrar and trigger must be distinct");
+const client = createClient({ chain: testnetBradbury, endpoint: process.env.GENLAYER_RPC_URL ?? manifest.rpcUrl });
+const before = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "list_case_ids", args: [0, 50] })));
+const createHash = await client.writeContract({ account: registrar, address: manifest.contractAddress, functionName: "register_case", args: [KUBOTA_URL, "25-249", KUBOTA_PRODUCT], value: 0n });
+const createReceipt = await waitForFinalizedSuccess(client, createHash as TransactionHash);
+const after = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "list_case_ids", args: [0, 50] })));
+const caseId = after.find((value: string) => !before.includes(value));
+if (typeof caseId !== "string") throw new Error("registration finalized but no new case was readable");
+const open = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "get_case", args: [caseId] })));
+if (open.state !== "OPEN") throw new Error("registered case did not read back OPEN");
+const evaluationHash = await client.writeContract({ account: trigger, address: manifest.contractAddress, functionName: "evaluate_case", args: [caseId], value: 0n });
+const evaluationReceipt = await waitForFinalizedSuccess(client, evaluationHash as TransactionHash);
+const finalCase = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "get_case", args: [caseId] })));
+const attempt = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "get_attempt", args: [finalCase.latest_attempt_id] })));
+assertSampleReadback(finalCase, attempt);
+console.log(JSON.stringify({ contractAddress: manifest.contractAddress, actors: { registrar: registrar.address, trigger: trigger.address }, caseId, transactions: { register: { hash: createHash, status: createReceipt.statusName }, evaluate: { hash: evaluationHash, status: evaluationReceipt.statusName } }, readback: { case: finalCase, attempt } }, null, 2));
