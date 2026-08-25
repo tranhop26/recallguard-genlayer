@@ -1,5 +1,7 @@
 # RecallGuard
 
+> The `master` release evidence below refers to frozen v1. Branch `codex/recallguard-v2-evaluator` contains an undeployed v2 candidate that narrows LLM output to five ordered semantic statuses and moves all non-decisive fields into deterministic contract code. V2 requires a new deployment confirmation and address.
+
 RecallGuard is an `INTENTIONALLY_FROZEN` GenLayer Intelligent Contract that decides whether an immutable claimed product identity falls within one exact official CPSC recall notice. It records `QUARANTINED`, `RELEASED`, `UNRESOLVED_HOLD`, or `HOLD_EXHAUSTED` as the authoritative on-chain compliance state.
 
 The registrar and supplier cannot safely choose the result themselves. Validators retrieve the machine-readable CPSC Recall API record derived by contract code from the immutable recall number, verify that its notice URL, recall number, publication time, and retrieval time match the case, then semantically compare brand, model, serial or lot, manufacture date, and supplementary identifier. The LLM returns only ordered semantic facts, confidence, risk flags, and a short explanation; contract code supplies every source/time/hash/subject binding and derives the verdict deterministically. Missing, stale, inaccessible, malformed, contradictory, or non-consensual evidence never releases a product.

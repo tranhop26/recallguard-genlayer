@@ -27,8 +27,8 @@ def test_official_factory_deploys_and_reads_frozen_config(gltest_contract):
         "evaluation_window_seconds": 604800,
         "max_attempts": 3,
         "max_page_chars": 12000,
-        "policy_version": "recallguard-cpsc-v1",
-        "schema_version": "recallguard-evaluation-v1",
+        "policy_version": "recallguard-cpsc-v2",
+        "schema_version": "recallguard-evaluation-v2",
     }
 
 

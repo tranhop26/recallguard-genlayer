@@ -8,7 +8,7 @@ FACT_IDS = ("brand", "model", "serial_or_lot", "manufacture_date", "extra_id")
 
 def result_json(**changes):
     value = {
-        "schema_version": "recallguard-evaluation-v1",
+        "schema_version": "recallguard-evaluation-v2",
         "authority": "CPSC_US_V1",
         "source_url": "https://www.cpsc.gov/Recalls/2025/example",
         "expected_recall_number": "25-249",
@@ -55,23 +55,37 @@ def test_parser_accepts_a_complete_bound_result(contract_module):
     assert tuple(fact.id for fact in parsed.facts) == FACT_IDS
 
 
-def test_semantic_parser_accepts_only_meaning_fields(contract_module):
+def test_semantic_parser_accepts_only_ordered_statuses(contract_module):
     analysis = {
-        "facts": json.loads(result_json())["facts"],
-        "confidence": 92,
-        "risk_flags": [],
-        "summary": "The declared model and serial are within the notice scope.",
+        "statuses": [
+            "MATCH",
+            "MATCH",
+            "MATCH",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+        ]
     }
     parsed = contract_module._parse_semantic_analysis(
         json.dumps(analysis, separators=(",", ":"))
     )
     assert tuple(fact.id for fact in parsed.facts) == FACT_IDS
+    assert parsed.confidence == 0
+    assert parsed.risk_flags == ()
 
     analysis["source_url"] = "https://attacker.example/"
     with pytest.raises(contract_module.gl.vm.UserError):
         contract_module._parse_semantic_analysis(
             json.dumps(analysis, separators=(",", ":"))
         )
+
+
+def test_equivalence_ignores_non_decisive_basis_wording(contract_module):
+    leader = result_json()
+    validator = json.loads(result_json())
+    validator["facts"][2]["basis"] = "SEMANTIC_RANGE_MATCH"
+    assert contract_module._semantic_equivalence(
+        leader, json.dumps(validator, separators=(",", ":"))
+    )
 
 
 @pytest.mark.parametrize(

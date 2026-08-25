@@ -8,7 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, "..");
 export const CONTRACT_SOURCE_PATH = resolve(REPO_ROOT, "contracts", "recall_guard.py");
 export const SCHEMA_PATH = resolve(REPO_ROOT, "deployments", "schema.json");
-export const DEFAULT_MANIFEST_PATH = resolve(REPO_ROOT, "deployments", "studionet.json");
+export const DEFAULT_MANIFEST_PATH = resolve(REPO_ROOT, "deployments", "studionet-v2.json");
 export const RELEASE_NETWORK = "studionet";
 export const RELEASE_CHAIN_ID = 61999;
 export const RELEASE_RPC_URL = "https://studio.genlayer.com/api";
@@ -25,8 +25,8 @@ export interface DeploymentManifest {
   deployedAt: string;
   sourceSha256: string;
   runnerHash: typeof RUNNER_HASH;
-  policyVersion: "recallguard-cpsc-v1";
-  schemaVersion: "recallguard-evaluation-v1";
+  policyVersion: "recallguard-cpsc-v2";
+  schemaVersion: "recallguard-evaluation-v2";
   authority: "CPSC_US_V1";
   contractClassification: "INTENTIONALLY_FROZEN";
   maxAttempts: 3;
@@ -56,8 +56,8 @@ export function assertConfig(value: unknown): void {
   invariant(config.evaluation_window_seconds === 604800, "config evaluation_window_seconds is invalid");
   invariant(config.max_attempts === 3, "config max_attempts is invalid");
   invariant(config.max_page_chars === 12000, "config max_page_chars is invalid");
-  invariant(config.policy_version === "recallguard-cpsc-v1", "config policy_version is invalid");
-  invariant(config.schema_version === "recallguard-evaluation-v1", "config schema_version is invalid");
+  invariant(config.policy_version === "recallguard-cpsc-v2", "config policy_version is invalid");
+  invariant(config.schema_version === "recallguard-evaluation-v2", "config schema_version is invalid");
 }
 
 export function assertManifest(value: unknown): asserts value is DeploymentManifest {
@@ -116,7 +116,7 @@ export async function writeManifestAtomic(path: string, manifest: DeploymentMani
 }
 
 export function buildManifest(address: Address, transaction: `0x${string}`, sourceSha256: string): DeploymentManifest {
-  const manifest: DeploymentManifest = { network: RELEASE_NETWORK, chainId: RELEASE_CHAIN_ID, rpcUrl: RELEASE_RPC_URL, explorerUrl: `${RELEASE_EXPLORER}/address/${address}`, contractAddress: address, deploymentTransactionHash: transaction, deployedAt: new Date().toISOString(), sourceSha256, runnerHash: RUNNER_HASH, policyVersion: "recallguard-cpsc-v1", schemaVersion: "recallguard-evaluation-v1", authority: "CPSC_US_V1", contractClassification: "INTENTIONALLY_FROZEN", maxAttempts: 3, evaluationWindowSeconds: 604800 };
+  const manifest: DeploymentManifest = { network: RELEASE_NETWORK, chainId: RELEASE_CHAIN_ID, rpcUrl: RELEASE_RPC_URL, explorerUrl: `${RELEASE_EXPLORER}/address/${address}`, contractAddress: address, deploymentTransactionHash: transaction, deployedAt: new Date().toISOString(), sourceSha256, runnerHash: RUNNER_HASH, policyVersion: "recallguard-cpsc-v2", schemaVersion: "recallguard-evaluation-v2", authority: "CPSC_US_V1", contractClassification: "INTENTIONALLY_FROZEN", maxAttempts: 3, evaluationWindowSeconds: 604800 };
   assertManifest(manifest);
   return manifest;
 }

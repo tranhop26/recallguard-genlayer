@@ -22,7 +22,7 @@ def test_registers_immutable_case_with_creator_nonce(
         "evaluation_deadline": 1788220800,
         "expected_recall_number": "25-249",
         "latest_attempt_id": "",
-        "policy_version": "recallguard-cpsc-v1",
+        "policy_version": "recallguard-cpsc-v2",
         "product_json": product_json,
         "source_url": kubota_url,
         "state": "OPEN",
@@ -46,8 +46,8 @@ def test_config_exposes_frozen_release_policy(contract_harness):
         "evaluation_window_seconds": 604800,
         "max_attempts": 3,
         "max_page_chars": 12000,
-        "policy_version": "recallguard-cpsc-v1",
-        "schema_version": "recallguard-evaluation-v1",
+        "policy_version": "recallguard-cpsc-v2",
+        "schema_version": "recallguard-evaluation-v2",
     }
 
 

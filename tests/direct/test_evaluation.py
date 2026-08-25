@@ -39,7 +39,7 @@ def _context(harness, case, parent):
         "case_id": case["case_id"],
         "chain_id": 1,
         "contract_address": "0x" + harness.vm._contract_address.hex(),
-        "domain": "recallguard:evaluation-input:v1",
+        "domain": "recallguard:evaluation-input:v2",
         "expected_recall_number": case["expected_recall_number"],
         "parent_attempt_id": parent,
         "policy_version": case["policy_version"],
@@ -58,19 +58,7 @@ def _mock_result(harness, contract, case_id, statuses, risk_flags=(), summary="B
     verdict = "UNRESOLVED"
     if not risk_flags and "UNKNOWN" not in statuses:
         verdict = "NOT_AFFECTED" if "OUTSIDE" in statuses else "AFFECTED"
-    result = {
-        "facts": [
-            {"id": fact_id, "status": status, "basis": basis}
-            for fact_id, status, basis in zip(
-                ("brand", "model", "serial_or_lot", "manufacture_date", "extra_id"),
-                statuses,
-                ("EXACT", "EXACT", "RANGE", "UNUSED", "UNUSED"),
-            )
-        ],
-        "confidence": 90,
-        "risk_flags": list(risk_flags),
-        "summary": summary,
-    }
+    result = {"statuses": list(statuses)}
     harness.vm.clear_mocks()
     harness.vm.mock_web(
         re.escape(API_URL),
