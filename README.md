@@ -2,11 +2,11 @@
 
 RecallGuard is an `INTENTIONALLY_FROZEN` GenLayer Intelligent Contract that decides whether an immutable claimed product identity falls within one exact official CPSC recall notice. It records `QUARANTINED`, `RELEASED`, `UNRESOLVED_HOLD`, or `HOLD_EXHAUSTED` as the authoritative on-chain compliance state.
 
-The registrar and supplier cannot safely choose the result themselves. Validators retrieve the official notice and semantically compare brand, model, serial or lot, manufacture date, and supplementary identifier. Contract code validates all evidence bindings and derives the verdict. Missing, stale, inaccessible, malformed, contradictory, or non-consensual evidence never releases a product.
+The registrar and supplier cannot safely choose the result themselves. Validators retrieve the machine-readable CPSC Recall API record derived by contract code from the immutable recall number, verify that its notice URL, recall number, publication time, and retrieval time match the case, then semantically compare brand, model, serial or lot, manufacture date, and supplementary identifier. Contract code validates all evidence bindings and derives the verdict. Missing, stale, inaccessible, malformed, contradictory, or non-consensual evidence never releases a product.
 
 ## Scope and limitations
 
-Version 1 supports canonical `https://www.cpsc.gov/Recalls/...` notices. It does not authenticate a physical label, prove ownership, or claim global product safety. It makes no payment and contains no stake, escrow, token, custody, withdrawal, owner, upgrade, pause, reset, or verdict-override path.
+Version 1 accepts canonical `https://www.cpsc.gov/Recalls/...` notice URLs and retrieves the corresponding official JSON record from `https://www.saferproducts.gov/RestWebServices/Recall` using an API URL derived internally from the exact recall number. The caller cannot supply or redirect that evidence endpoint. It does not authenticate a physical label, prove ownership, or claim global product safety. It makes no payment and contains no stake, escrow, token, custody, withdrawal, owner, upgrade, pause, reset, or verdict-override path.
 
 ## Requirements
 
@@ -74,4 +74,3 @@ The sample is successful only when registration and evaluation are `FINALIZED` w
 ## Recovery and evidence
 
 See `docs/recovery-runbook.md` for RPC, consensus, source, retry, and frozen-contract recovery. `docs/evidence/proof-matrix.md` contains only observed live receipts and readbacks. Studionet/testnet GEN, if any is consumed as gas, is simulated test value and not production settlement.
-

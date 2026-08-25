@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 import sys
 
 import pytest
@@ -8,10 +9,27 @@ import pytest
 from .conftest import BOB
 
 
-PAGE = (
-    b"CPSC Recall number 25-249. Kubota RTV520 utility vehicles with last five "
-    b"serial numbers 10004 through 25434 are recalled. Stop using the vehicles."
+API_URL = (
+    "https://www.saferproducts.gov/RestWebServices/Recall?"
+    "RecallNumber=25-249&format=Json"
 )
+API_RECORD = {
+    "RecallNumber": "25249",
+    "RecallDate": "2025-05-01T00:00:00",
+    "LastPublishDate": "2025-05-01T00:00:00",
+    "URL": (
+        "https://www.cpsc.gov/Recalls/2025/"
+        "Kubota-Tractor-Corporation-Recalls-RTV-Series-Utility-Vehicles-"
+        "Due-to-Crash-Hazard"
+    ),
+    "Title": "Kubota Tractor Corporation Recalls RTV-Series Utility Vehicles",
+    "Description": (
+        "Kubota RTV520 utility vehicles with last five serial numbers "
+        "10004 through 25434 are recalled."
+    ),
+}
+API_BODY = json.dumps([API_RECORD]).encode()
+CANONICAL_RECORD = json.dumps(API_RECORD, separators=(",", ":"), sort_keys=True).encode()
 
 
 def _context(harness, case, parent):
@@ -48,7 +66,7 @@ def _mock_result(harness, contract, case_id, statuses, risk_flags=(), summary="B
         "observed_recall_number": "25-249",
         "subject_hash": case["subject_hash"],
         "input_hash": input_hash,
-        "content_hash": hashlib.sha256(PAGE).hexdigest(),
+        "content_hash": hashlib.sha256(CANONICAL_RECORD).hexdigest(),
         "retrieved_at": retrieved_at,
         "facts": [
             {"id": fact_id, "status": status, "basis": basis}
@@ -65,13 +83,13 @@ def _mock_result(harness, contract, case_id, statuses, risk_flags=(), summary="B
     }
     harness.vm.clear_mocks()
     harness.vm.mock_web(
-        case["source_url"],
+        re.escape(API_URL),
         {
             "method": "GET",
             "response": {
                 "status": 200,
                 "headers": {"content-type": b"text/plain; charset=utf-8"},
-                "body": PAGE,
+                "body": API_BODY,
             },
         },
     )
@@ -101,7 +119,7 @@ def test_unrelated_actor_quarantines_an_affected_product(
 
     case = json.loads(contract.get_case(case_id))
     attempt = json.loads(contract.get_attempt(attempt_id))
-    assert case["state"] == "QUARANTINED"
+    assert case["state"] == "QUARANTINED", json.dumps(attempt, sort_keys=True)
     assert case["attempt_count"] == 1
     assert case["latest_attempt_id"] == attempt_id
     assert attempt["verdict"] == "AFFECTED"
@@ -149,8 +167,11 @@ def test_malformed_evaluator_result_holds_then_exhausts_safely(
     contract, case_id = _case(contract_harness, kubota_url, product_json)
     case = json.loads(contract.get_case(case_id))
     contract_harness.vm.mock_web(
-        case["source_url"],
-        {"method": "GET", "response": {"status": 200, "headers": {}, "body": PAGE}},
+        re.escape(API_URL),
+        {
+            "method": "GET",
+            "response": {"status": 200, "headers": {}, "body": API_BODY},
+        },
     )
     contract_harness.vm.mock_llm(r"(?s)PRODUCT-RECALL-SCOPE-ONLY.*", "not-json")
     first = contract.evaluate_case(case_id)
