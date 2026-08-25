@@ -55,6 +55,25 @@ def test_parser_accepts_a_complete_bound_result(contract_module):
     assert tuple(fact.id for fact in parsed.facts) == FACT_IDS
 
 
+def test_semantic_parser_accepts_only_meaning_fields(contract_module):
+    analysis = {
+        "facts": json.loads(result_json())["facts"],
+        "confidence": 92,
+        "risk_flags": [],
+        "summary": "The declared model and serial are within the notice scope.",
+    }
+    parsed = contract_module._parse_semantic_analysis(
+        json.dumps(analysis, separators=(",", ":"))
+    )
+    assert tuple(fact.id for fact in parsed.facts) == FACT_IDS
+
+    analysis["source_url"] = "https://attacker.example/"
+    with pytest.raises(contract_module.gl.vm.UserError):
+        contract_module._parse_semantic_analysis(
+            json.dumps(analysis, separators=(",", ":"))
+        )
+
+
 @pytest.mark.parametrize(
     "mutation",
     [

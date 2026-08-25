@@ -59,15 +59,6 @@ def _mock_result(harness, contract, case_id, statuses, risk_flags=(), summary="B
     if not risk_flags and "UNKNOWN" not in statuses:
         verdict = "NOT_AFFECTED" if "OUTSIDE" in statuses else "AFFECTED"
     result = {
-        "schema_version": "recallguard-evaluation-v1",
-        "authority": "CPSC_US_V1",
-        "source_url": case["source_url"],
-        "expected_recall_number": case["expected_recall_number"],
-        "observed_recall_number": "25-249",
-        "subject_hash": case["subject_hash"],
-        "input_hash": input_hash,
-        "content_hash": hashlib.sha256(CANONICAL_RECORD).hexdigest(),
-        "retrieved_at": retrieved_at,
         "facts": [
             {"id": fact_id, "status": status, "basis": basis}
             for fact_id, status, basis in zip(
@@ -76,7 +67,6 @@ def _mock_result(harness, contract, case_id, statuses, risk_flags=(), summary="B
                 ("EXACT", "EXACT", "RANGE", "UNUSED", "UNUSED"),
             )
         ],
-        "verdict": verdict,
         "confidence": 90,
         "risk_flags": list(risk_flags),
         "summary": summary,
