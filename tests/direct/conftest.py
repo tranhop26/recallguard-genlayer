@@ -38,6 +38,15 @@ class ContractHarness:
             self.contract = deploy_contract(CONTRACT_PATH, self.vm)
         return self.contract
 
+    def as_sender(self, address: str) -> None:
+        self.vm.sender = bytes.fromhex(address[2:])
+
+    def warp(self, timestamp: str) -> None:
+        self.vm.warp(timestamp)
+        runtime = sys.modules.get("genlayer.gl")
+        if runtime is not None:
+            runtime.message_raw["datetime"] = timestamp
+
     def close(self) -> None:
         self._activation.__exit__(None, None, None)
         for path in self._deferred:
@@ -59,3 +68,19 @@ def contract_module(contract_harness: ContractHarness) -> Any:
     contract = contract_harness.deploy()
     return sys.modules[type(contract._instance).__module__]
 
+
+@pytest.fixture
+def product_json() -> str:
+    return (
+        '{"brand":"Kubota","extra_id":"","manufacture_date":"",'
+        '"model":"RTV520","serial_or_lot":"12000"}'
+    )
+
+
+@pytest.fixture
+def kubota_url() -> str:
+    return (
+        "https://www.cpsc.gov/Recalls/2025/"
+        "Kubota-Tractor-Corporation-Recalls-RTV-Series-Utility-Vehicles-"
+        "Due-to-Crash-Hazard"
+    )

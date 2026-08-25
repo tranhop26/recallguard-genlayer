@@ -1,5 +1,6 @@
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -14,6 +15,10 @@ from genlayer import *
 PRODUCT_FIELDS = {"brand", "model", "serial_or_lot", "manufacture_date", "extra_id"}
 TEXT_MAX_CHARS = 160
 URL_MAX_CHARS = 600
+MAX_ATTEMPTS = 3
+EVALUATION_WINDOW_SECONDS = 7 * 24 * 60 * 60
+MAX_PAGE_CHARS = 12000
+PAGINATION_MAX_LIMIT = 50
 _SAFE_PATH = re.compile(r"/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+")
 _SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 _RECALL_NUMBER = re.compile(r"[0-9]{2}-[0-9]{3,4}")
@@ -279,6 +284,113 @@ def _semantic_equivalence(leader_result: str, validator_result: str) -> bool:
     return _decision_projection(leader) == _decision_projection(validator)
 
 
+def _message_time_seconds() -> int:
+    raw = gl.message_raw.get("datetime")
+    normalized = _normalize_iso8601(raw)
+    return int(datetime.fromisoformat(normalized.replace("Z", "+00:00")).timestamp())
+
+
 class RecallGuard(gl.Contract):
+    cases: TreeMap[str, str]
+    case_ids: DynArray[str]
+    creator_nonces: TreeMap[str, u256]
+    attempts: TreeMap[str, str]
+    attempt_ids_by_case: TreeMap[str, str]
+    attempt_fingerprints: TreeMap[str, bool]
+
     def __init__(self):
         pass
+
+    @gl.public.write
+    def register_case(
+        self, recall_url: str, expected_recall_number: str, product_json: str
+    ) -> str:
+        source_url = _canonical_public_cpsc_url(recall_url)
+        if not isinstance(expected_recall_number, str) or not _RECALL_NUMBER.fullmatch(
+            expected_recall_number
+        ):
+            _input_error("expected recall number is invalid")
+        canonical_product = _parse_product(product_json)
+        subject_hash = hashlib.sha256(canonical_product.encode("utf-8")).hexdigest()
+        creator = str(gl.message.sender_address).lower()
+        creator_nonce = int(self.creator_nonces.get(creator, u256(0)))
+        created_at = _message_time_seconds()
+        id_payload = _canonical_json(
+            {
+                "chain_id": int(gl.message.chain_id),
+                "contract_address": str(gl.message.contract_address).lower(),
+                "creator": creator,
+                "creator_nonce": creator_nonce,
+                "domain": "recallguard:case:v1",
+                "expected_recall_number": expected_recall_number,
+                "policy_version": "recallguard-cpsc-v1",
+                "source_url": source_url,
+                "subject_hash": subject_hash,
+            }
+        )
+        case_id = hashlib.sha256(id_payload.encode("utf-8")).hexdigest()
+        if case_id in self.cases:
+            _input_error("case ID already exists")
+        record = _canonical_json(
+            {
+                "attempt_count": 0,
+                "case_id": case_id,
+                "created_at": created_at,
+                "creator": creator,
+                "creator_nonce": creator_nonce,
+                "evaluation_deadline": created_at + EVALUATION_WINDOW_SECONDS,
+                "expected_recall_number": expected_recall_number,
+                "latest_attempt_id": "",
+                "policy_version": "recallguard-cpsc-v1",
+                "product_json": canonical_product,
+                "source_url": source_url,
+                "state": "OPEN",
+                "subject_hash": subject_hash,
+            }
+        )
+        self.cases[case_id] = record
+        self.case_ids.append(case_id)
+        self.creator_nonces[creator] = u256(creator_nonce + 1)
+        return case_id
+
+    @gl.public.view
+    def get_config(self) -> str:
+        return _canonical_json(
+            {
+                "authority": "CPSC_US_V1",
+                "contract_classification": "INTENTIONALLY_FROZEN",
+                "evaluation_window_seconds": EVALUATION_WINDOW_SECONDS,
+                "max_attempts": MAX_ATTEMPTS,
+                "max_page_chars": MAX_PAGE_CHARS,
+                "policy_version": "recallguard-cpsc-v1",
+                "schema_version": "recallguard-evaluation-v1",
+            }
+        )
+
+    @gl.public.view
+    def get_case(self, case_id: str) -> str:
+        if not isinstance(case_id, str) or case_id not in self.cases:
+            _input_error("case does not exist")
+        return self.cases[case_id]
+
+    @gl.public.view
+    def get_latest_attempt_id(self, case_id: str) -> str:
+        if not isinstance(case_id, str) or case_id not in self.cases:
+            _input_error("case does not exist")
+        return json.loads(self.cases[case_id])["latest_attempt_id"]
+
+    @gl.public.view
+    def list_case_ids(self, offset: int, limit: int) -> str:
+        if (
+            type(offset) is not int
+            or offset < 0
+            or offset > len(self.case_ids)
+            or type(limit) is not int
+            or not 1 <= limit <= PAGINATION_MAX_LIMIT
+        ):
+            _input_error("pagination range is invalid")
+        end = min(offset + limit, len(self.case_ids))
+        page = []
+        for index in range(offset, end):
+            page.append(self.case_ids[index])
+        return _canonical_json(page)

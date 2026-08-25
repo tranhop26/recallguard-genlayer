@@ -1,0 +1,26 @@
+{
+  "ctor": { "params": [] },
+  "methods": {
+    "register_case": {
+      "readonly": false,
+      "ret": "string",
+      "params": [["recall_url", "string"], ["expected_recall_number", "string"], ["product_json", "string"]]
+    },
+    "evaluate_case": {
+      "readonly": false,
+      "ret": "string",
+      "params": [["case_id", "string"]]
+    },
+    "retry_evaluation": {
+      "readonly": false,
+      "ret": "string",
+      "params": [["case_id", "string"], ["parent_attempt_id", "string"]]
+    },
+    "get_config": { "readonly": true, "ret": "string", "params": [] },
+    "get_case": { "readonly": true, "ret": "string", "params": [["case_id", "string"]] },
+    "get_attempt": { "readonly": true, "ret": "string", "params": [["attempt_id", "string"]] },
+    "get_latest_attempt_id": { "readonly": true, "ret": "string", "params": [["case_id", "string"]] },
+    "list_case_ids": { "readonly": true, "ret": "string", "params": [["offset", "int"], ["limit", "int"]] },
+    "list_attempt_ids": { "readonly": true, "ret": "string", "params": [["case_id", "string"], ["offset", "int"], ["limit", "int"]] }
+  }
+}
