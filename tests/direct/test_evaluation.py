@@ -139,6 +139,40 @@ def test_missing_identifier_cannot_be_called_explicitly_outside(
     assert json.loads(contract.get_case(case_id))["state"] == "UNRESOLVED_HOLD"
 
 
+def test_contradictory_notice_semantics_never_release(
+    contract_harness, kubota_url, product_json
+):
+    conflicting = dict(API_RECORD)
+    conflicting["Description"] = (
+        "Serial 12000 is included in the recall range. Serial 12000 is also "
+        "explicitly excluded from the same recall range."
+    )
+    contract, case_id = _case(contract_harness, kubota_url, product_json)
+    contract_harness.vm.mock_web(
+        re.escape(API_URL),
+        {
+            "method": "GET",
+            "response": {
+                "status": 200,
+                "headers": {"content-type": b"application/json"},
+                "body": json.dumps([conflicting]).encode(),
+            },
+        },
+    )
+    contract_harness.vm.mock_llm(
+        r"(?s)PRODUCT-RECALL-SCOPE-ONLY.*",
+        '{"statuses":["MATCH","MATCH","CONTRADICTORY",'
+        '"NOT_APPLICABLE","NOT_APPLICABLE"]}',
+    )
+
+    attempt_id = contract.evaluate_case(case_id)
+    attempt = json.loads(contract.get_attempt(attempt_id))
+    assert attempt["verdict"] == "UNRESOLVED"
+    assert attempt["facts"][2]["status"] == "UNKNOWN"
+    assert "CONTRADICTORY_EVIDENCE" in attempt["risk_flags"]
+    assert json.loads(contract.get_case(case_id))["state"] == "UNRESOLVED_HOLD"
+
+
 def test_malformed_evaluator_result_holds_then_exhausts_safely(
     contract_harness, kubota_url, product_json
 ):

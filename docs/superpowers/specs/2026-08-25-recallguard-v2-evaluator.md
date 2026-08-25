@@ -9,7 +9,7 @@ The frozen v1 deployment safely returned `EVALUATION_ERROR` on three live attemp
 ## V2 decision boundary
 
 - The LLM performs the necessary semantic task: classify the immutable product's brand, model, serial/lot, manufacture date, and extra identifier against the official record.
-- It returns one fixed object containing only five ordered status enums.
+- It returns one fixed object containing only five ordered status enums. `CONTRADICTORY` is an explicit semantic channel; contract code converts it to `UNKNOWN` plus `CONTRADICTORY_EVIDENCE`.
 - Contract code deterministically maps each status to a bounded basis, derives verdict and summary, and supplies every source/time/hash binding.
 - Validator equivalence compares the meaning-bearing status projection, risk flags, verdict, source, subject, time, and hashes. It ignores basis wording, confidence, and summary.
 - Malformed output, missing evidence, stale or contradictory evidence, inaccessible web data, or insufficient consensus remains `UNRESOLVED`; no fallback can release a product.

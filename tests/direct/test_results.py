@@ -79,6 +79,32 @@ def test_semantic_parser_accepts_only_ordered_statuses(contract_module):
         )
 
 
+def test_semantic_contradiction_becomes_unknown_with_risk(contract_module):
+    parsed = contract_module._parse_semantic_analysis(
+        json.dumps(
+            {
+                "statuses": [
+                    "MATCH",
+                    "MATCH",
+                    "CONTRADICTORY",
+                    "NOT_APPLICABLE",
+                    "NOT_APPLICABLE",
+                ]
+            },
+            separators=(",", ":"),
+        )
+    )
+    assert parsed.facts[2].status == "UNKNOWN"
+    assert parsed.facts[2].basis == "CONTRADICTORY_NOTICE_RULES"
+    assert parsed.risk_flags == ("CONTRADICTORY_EVIDENCE",)
+    assert (
+        contract_module._derive_verdict(
+            tuple(fact.status for fact in parsed.facts), parsed.risk_flags
+        )
+        == "UNRESOLVED"
+    )
+
+
 def test_equivalence_ignores_non_decisive_basis_wording(contract_module):
     leader = result_json()
     validator = json.loads(result_json())
