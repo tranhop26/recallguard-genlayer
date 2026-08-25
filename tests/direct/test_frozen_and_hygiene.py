@@ -47,6 +47,13 @@ def test_secret_scan_accepts_explicit_public_evidence_fields(tmp_path: Path):
             {
                 "deploymentTransactionHash": "0x" + public_hash,
                 "sourceSha256": public_hash,
+                "latest_attempt_id": public_hash,
+                "transactions": {
+                    "deployment": "0x" + public_hash,
+                    "registration": "0x" + public_hash,
+                    "evaluation": "0x" + public_hash,
+                    "replayRejected": "0x" + public_hash,
+                },
             }
         )
     )
