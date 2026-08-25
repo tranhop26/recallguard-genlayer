@@ -1,5 +1,5 @@
 import { createAccount, createClient } from "genlayer-js";
-import { testnetBradbury } from "genlayer-js/chains";
+import { studionet } from "genlayer-js/chains";
 import type { TransactionHash } from "genlayer-js/types";
 import { buildManifest, confirmationFingerprint, extractContractAddress, normalizedSourceHash, readLocalContractSource, requirePrivateKey, verifyReleaseReadback, waitForFinalizedSuccess, writeManifestAtomic, DEFAULT_MANIFEST_PATH, RELEASE_RPC_URL } from "../scripts/release.js";
 
@@ -8,12 +8,12 @@ async function main(): Promise<void> {
   const source = await readLocalContractSource();
   const sourceSha256 = normalizedSourceHash(source);
   const fingerprint = confirmationFingerprint({ deployer: account.address, sourceSha256 });
-  const publicContext = { deployer: account.address, network: "testnet-bradbury", chainId: 4221, rpcUrl: process.env.GENLAYER_RPC_URL ?? RELEASE_RPC_URL, constructor: [], sourceSha256, confirmationFingerprint: fingerprint };
+  const publicContext = { deployer: account.address, network: "studionet", chainId: 61999, rpcUrl: process.env.GENLAYER_RPC_URL ?? RELEASE_RPC_URL, constructor: [], sourceSha256, confirmationFingerprint: fingerprint };
   if (process.env.RECALLGUARD_DEPLOY_CONFIRMED !== fingerprint) {
     console.log(JSON.stringify(publicContext, null, 2));
     throw new Error("deployment confirmation fingerprint is absent or does not match");
   }
-  const client = createClient({ chain: testnetBradbury, endpoint: process.env.GENLAYER_RPC_URL ?? RELEASE_RPC_URL, account });
+  const client = createClient({ chain: studionet, endpoint: process.env.GENLAYER_RPC_URL ?? RELEASE_RPC_URL, account });
   const hash = await client.deployContract({ code: source, args: [] });
   const receipt = await waitForFinalizedSuccess(client, hash as TransactionHash);
   const manifest = buildManifest(extractContractAddress(receipt), hash, sourceSha256);
@@ -23,4 +23,3 @@ async function main(): Promise<void> {
 }
 
 await main();
-

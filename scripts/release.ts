@@ -8,11 +8,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, "..");
 export const CONTRACT_SOURCE_PATH = resolve(REPO_ROOT, "contracts", "recall_guard.py");
 export const SCHEMA_PATH = resolve(REPO_ROOT, "deployments", "schema.json");
-export const DEFAULT_MANIFEST_PATH = resolve(REPO_ROOT, "deployments", "testnet-bradbury.json");
-export const RELEASE_NETWORK = "testnet-bradbury";
-export const RELEASE_CHAIN_ID = 4221;
-export const RELEASE_RPC_URL = "https://rpc-bradbury.genlayer.com";
-export const RELEASE_EXPLORER = "https://explorer-bradbury.genlayer.com";
+export const DEFAULT_MANIFEST_PATH = resolve(REPO_ROOT, "deployments", "studionet.json");
+export const RELEASE_NETWORK = "studionet";
+export const RELEASE_CHAIN_ID = 61999;
+export const RELEASE_RPC_URL = "https://studio.genlayer.com/api";
+export const RELEASE_EXPLORER = "https://explorer-studio.genlayer.com";
 export const RUNNER_HASH = "1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6";
 
 export interface DeploymentManifest {
@@ -95,7 +95,7 @@ export async function waitForFinalizedSuccess(client: any, hash: TransactionHash
 }
 
 export function extractContractAddress(receipt: any): Address {
-  const address = receipt?.txDataDecoded?.contractAddress;
+  const address = receipt?.txDataDecoded?.contractAddress ?? receipt?.to_address;
   invariant(typeof address === "string" && /^0x[0-9a-fA-F]{40}$/.test(address), "deployment receipt contractAddress is invalid");
   return address as Address;
 }
@@ -135,4 +135,3 @@ export async function verifyReleaseReadback(client: any, manifest: DeploymentMan
   for (const name of Object.keys(expectedSchema.methods)) invariant(name in schema.methods, `deployed schema missing ${name}`);
   return { manifest, config, sourceSha256: normalizedSourceHash(deployed) };
 }
-

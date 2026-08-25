@@ -7,6 +7,10 @@ import sys
 
 
 PRIVATE_KEY = re.compile(r"(?<![0-9A-Fa-f])(?:0x)?[0-9A-Fa-f]{64}(?![0-9A-Fa-f])")
+PUBLIC_TX_URL = re.compile(r"/tx/0x[0-9A-Fa-f]{64}")
+PUBLIC_JSON_HASH = re.compile(
+    r'"(?:deploymentTransactionHash|sourceSha256|input_hash|content_hash|subject_hash|attempt_id|case_id)"\s*:\s*"(?:0x)?[0-9A-Fa-f]{64}"'
+)
 ZERO_ADDRESS = "0x" + "0" * 40
 TEXT_SUFFIXES = {
     "",
@@ -67,7 +71,9 @@ def scan_repository(root: Path) -> list[str]:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if PRIVATE_KEY.search(text):
+        secret_candidate_text = PUBLIC_TX_URL.sub("/tx/[public-hash]", text)
+        secret_candidate_text = PUBLIC_JSON_HASH.sub('"publicHash":"[public-hash]"', secret_candidate_text)
+        if PRIVATE_KEY.search(secret_candidate_text):
             findings.append(f"{relative}: private key material")
         if "manifest" in path.name.lower() and ZERO_ADDRESS.lower() in text.lower():
             findings.append(f"{relative}: placeholder deployment")

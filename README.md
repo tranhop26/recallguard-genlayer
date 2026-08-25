@@ -65,11 +65,22 @@ After the user confirms that exact public context, set `RECALLGUARD_DEPLOY_CONFI
 Run the fixed Kubota sample only after deployment confirmation and with a distinct process-only trigger key:
 
 ```powershell
-npm run sample -- deployments/testnet-bradbury.json
-npm run readback -- deployments/testnet-bradbury.json
+npm run sample -- deployments/studionet.json
+npm run readback -- deployments/studionet.json
 ```
 
-The sample is successful only when registration and evaluation are `FINALIZED` with successful execution and readback proves `QUARANTINED` plus `AFFECTED` for CPSC recall `25-249`.
+The automated happy-path sample is successful only when registration and evaluation are `FINALIZED` with successful execution and readback proves `QUARANTINED` plus `AFFECTED` for CPSC recall `25-249`. A live safe-failure flow is also valid evidence when validators cannot evaluate semantics: it must remain on hold, exhaust only through parent-bound retries, and reject any post-terminal retry.
+
+## Observed Studionet release
+
+- Contract: [`0x4720DD6F312D481EB43Cc67F922572917e6a167f`](https://explorer-studio.genlayer.com/address/0x4720DD6F312D481EB43Cc67F922572917e6a167f)
+- Deployment: [`0x4667...59293`](https://explorer-studio.genlayer.com/tx/0x4667aaa96e7365b1872bea1c9e143a66fa70e085b2af44e27eebcb753ba59293), `FINALIZED` / `SUCCESS`
+- Audited case: `dbff5ece...b1d775`
+- Sample evaluation: [`0xa97c...d330`](https://explorer-studio.genlayer.com/tx/0xa97cee1f9e0fc4618e696b24ae74674a3999c158d4e21c884712339bb7d2d330), `FINALIZED` / `SUCCESS`
+- Final safe state after three bounded attempts: `HOLD_EXHAUSTED`, attempt count 3. Validators consistently reported `EVALUATION_ERROR`, so no product release was permitted.
+- Replay proof: [`0x277f...5725`](https://explorer-studio.genlayer.com/tx/0x277ff869e719a2103b38be8ffea14a22a8d229e605a04181da6fd4090f6c5725) finalized with rollback; readback remained unchanged.
+
+See `deployments/studionet.json` and `docs/evidence/proof-matrix.md` for the exact public evidence. The remaining limitation is that this live run demonstrated the safe unresolved branch, not an affected/not-affected classification.
 
 ## Recovery and evidence
 

@@ -22,3 +22,12 @@ An undetermined or timed-out transaction is not release authorization. Read the 
 
 Stop new registrations at the old address and retain it as read-only history. Audit and fully test a new frozen source. Obtain action-time confirmation of the exact wallet, network, constructor, RPC, and source hash. Deploy, verify source/schema/config/readback, and publish the old-to-new address mapping and cutover time. Do not claim automatic migration of old cases.
 
+Observed Studionet lineage on 2026-08-25:
+
+| Status | Address | Reason |
+|---|---|---|
+| historical, read-only | `0x008D2Bc8290d4762434A24c0197d534436543590` | HTML evidence endpoint was unavailable to validators |
+| historical, read-only | `0xfBE3A6D5d6036caC8fD67b68b1551dA9E08704E9` | machine-readable API was reachable, but evaluator bindings were still delegated to the LLM |
+| current frozen release | `0x4720DD6F312D481EB43Cc67F922572917e6a167f` | source/time/hash bindings and verdict derivation moved into deterministic contract code |
+
+The cutover occurred at deployment transaction time `2026-08-25T13:09:52Z`. There is no state migration or upgrade link among these intentionally frozen contracts.

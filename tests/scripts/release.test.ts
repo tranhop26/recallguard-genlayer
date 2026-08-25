@@ -5,6 +5,7 @@ import {
   assertConfig,
   assertManifest,
   confirmationFingerprint,
+  extractContractAddress,
   normalizedSourceHash,
 } from "../../scripts/release.js";
 
@@ -31,10 +32,10 @@ test("release config requires the exact frozen policy", () => {
 
 test("manifest rejects placeholders and altered release identity", () => {
   const valid = {
-    network: "testnet-bradbury",
-    chainId: 4221,
-    rpcUrl: "https://rpc-bradbury.genlayer.com",
-    explorerUrl: "https://explorer-bradbury.genlayer.com/address/0x1111111111111111111111111111111111111111",
+    network: "studionet",
+    chainId: 61999,
+    rpcUrl: "https://studio.genlayer.com/api",
+    explorerUrl: "https://explorer-studio.genlayer.com/address/0x1111111111111111111111111111111111111111",
     contractAddress: "0x1111111111111111111111111111111111111111",
     deploymentTransactionHash: "0x" + "2".repeat(64),
     deployedAt: "2026-08-25T00:00:00.000Z",
@@ -67,3 +68,10 @@ test("confirmation fingerprint binds public deployment context", () => {
   assert.notEqual(first, second);
 });
 
+test("deployment address supports finalized Studionet transaction shape", () => {
+  assert.equal(
+    extractContractAddress({ to_address: "0x1111111111111111111111111111111111111111" }),
+    "0x1111111111111111111111111111111111111111",
+  );
+  assert.throws(() => extractContractAddress({ to_address: null }), /contractAddress/);
+});

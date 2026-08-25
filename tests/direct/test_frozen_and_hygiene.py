@@ -37,6 +37,22 @@ def test_secret_scan_accepts_clean_release_tree(tmp_path: Path):
     assert scan_repository(tmp_path) == []
 
 
+def test_secret_scan_accepts_explicit_public_evidence_fields(tmp_path: Path):
+    public_hash = "a" * 64
+    (tmp_path / "evidence.md").write_text(
+        f"https://explorer-studio.genlayer.com/tx/0x{public_hash}\n"
+    )
+    (tmp_path / "deployment.json").write_text(
+        json.dumps(
+            {
+                "deploymentTransactionHash": "0x" + public_hash,
+                "sourceSha256": public_hash,
+            }
+        )
+    )
+    assert scan_repository(tmp_path) == []
+
+
 @pytest.mark.parametrize(
     ("relative", "contents", "category"),
     [

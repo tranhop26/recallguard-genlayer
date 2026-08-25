@@ -1,0 +1,17 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "rpcUrl": "https://studio.genlayer.com/api",
+  "explorerUrl": "https://explorer-studio.genlayer.com/address/0x4720DD6F312D481EB43Cc67F922572917e6a167f",
+  "contractAddress": "0x4720DD6F312D481EB43Cc67F922572917e6a167f",
+  "deploymentTransactionHash": "0x4667aaa96e7365b1872bea1c9e143a66fa70e085b2af44e27eebcb753ba59293",
+  "deployedAt": "2026-08-25T13:09:52.000Z",
+  "sourceSha256": "a98c70e12cca7a6df10942fc572a395480eec3c7c2a34463d42bf72adba661db",
+  "runnerHash": "1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6",
+  "policyVersion": "recallguard-cpsc-v1",
+  "schemaVersion": "recallguard-evaluation-v1",
+  "authority": "CPSC_US_V1",
+  "contractClassification": "INTENTIONALLY_FROZEN",
+  "maxAttempts": 3,
+  "evaluationWindowSeconds": 604800
+}

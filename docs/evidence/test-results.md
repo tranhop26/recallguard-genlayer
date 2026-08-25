@@ -1,14 +1,15 @@
 # RecallGuard test results
 
-Observed locally on 2026-08-25 before deployment preflight:
+Observed locally on 2026-08-25. Final commands must be rerun after every evidence/document change.
 
 | Gate | Result | Evidence |
 |---|---|---|
 | GenVM lint | PASS | 3 checks; contract validation passed; 9 public methods |
-| Direct tests | PASS | 74 passed |
-| Integration tests | INCOMPLETE | 3 skipped: local RPC unavailable; direct CPSC request returned HTTP 403 |
-| TypeScript script tests | PASS | 6 passed |
+| Direct tests | PASS | 82 passed |
+| Integration tests | PARTIAL + LIVE | Official CPSC web test passes; two local-RPC tests skip because no local node is running. Live Studionet deployment, consensus, calls, rollback and readback are captured in `proof-matrix.md`. |
+| TypeScript script tests | PASS | 7 passed |
 | TypeScript typecheck | PASS | exit 0 |
 | Secret scan | PASS | exit 0 |
+| Live Studionet readback | PASS | manifest, config, deployment transaction address, schema and deployed/local source SHA-256 verified by `npm run readback -- deployments/studionet.json` |
 
-The integration skips are not represented as passing integration evidence. The live deployment, sample transaction, finality, execution, source correspondence, and readback gates remain incomplete until the action-time deployment confirmation and observed lifecycle.
+The two local-RPC skips are not represented as passing tests. They are supplemented, not relabeled, by the observed Studionet integration flow. The deployed source correspondence was verified by hashing Explorer `contract_code` after normalizing line endings.

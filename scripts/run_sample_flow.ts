@@ -1,5 +1,5 @@
 import { createAccount, createClient } from "genlayer-js";
-import { testnetBradbury } from "genlayer-js/chains";
+import { studionet } from "genlayer-js/chains";
 import type { TransactionHash } from "genlayer-js/types";
 import { DEFAULT_MANIFEST_PATH, readManifest, requirePrivateKey, waitForFinalizedSuccess } from "./release.js";
 import { KUBOTA_PRODUCT, KUBOTA_URL, assertSampleReadback } from "./sample.js";
@@ -8,7 +8,7 @@ const manifest = await readManifest(process.argv[2] ?? DEFAULT_MANIFEST_PATH);
 const registrar = createAccount(requirePrivateKey("GENLAYER_PRIVATE_KEY"));
 const trigger = createAccount(requirePrivateKey("RECALLGUARD_TRIGGER_PRIVATE_KEY"));
 if (registrar.address === trigger.address) throw new Error("registrar and trigger must be distinct");
-const client = createClient({ chain: testnetBradbury, endpoint: process.env.GENLAYER_RPC_URL ?? manifest.rpcUrl });
+const client = createClient({ chain: studionet, endpoint: process.env.GENLAYER_RPC_URL ?? manifest.rpcUrl });
 const before = JSON.parse(String(await client.readContract({ address: manifest.contractAddress, functionName: "list_case_ids", args: [0, 50] })));
 const createHash = await client.writeContract({ account: registrar, address: manifest.contractAddress, functionName: "register_case", args: [KUBOTA_URL, "25-249", KUBOTA_PRODUCT], value: 0n });
 const createReceipt = await waitForFinalizedSuccess(client, createHash as TransactionHash);
