@@ -1,0 +1,45 @@
+{
+  "observedAt": "2026-08-25T15:22:00Z",
+  "contractAddress": "0x84b1CD7fdacD5a02B99e1Fa09FDb2d884dc438e1",
+  "case": {
+    "case_id": "25d3662120f0ab64c553f7d5ad6898177b67f54681287cdb2f4b157013d0aaef",
+    "state": "QUARANTINED",
+    "attempt_count": 1,
+    "latest_attempt_id": "0059b0132c1f671b9686965eb493999651e29c56ef19f34e9f228e063d6dec71",
+    "expected_recall_number": "25-249",
+    "policy_version": "recallguard-cpsc-v2",
+    "source_url": "https://www.cpsc.gov/Recalls/2025/Kubota-Tractor-Corporation-Recalls-RTV-Series-Utility-Vehicles-Due-to-Crash-Hazard"
+  },
+  "attempt": {
+    "attempt_id": "0059b0132c1f671b9686965eb493999651e29c56ef19f34e9f228e063d6dec71",
+    "attempt_number": 1,
+    "authority": "CPSC_US_V1",
+    "trigger": "0x94dbca71a30942e43b6558aa624d0d24b9c2ef46",
+    "verdict": "AFFECTED",
+    "confidence": 0,
+    "risk_flags": [],
+    "retrieved_at": "2026-08-25T15:17:01Z",
+    "observed_recall_number": "25-249",
+    "facts": [
+      { "id": "brand", "status": "MATCH", "basis": "SEMANTIC_MATCH" },
+      { "id": "model", "status": "MATCH", "basis": "SEMANTIC_MATCH" },
+      { "id": "serial_or_lot", "status": "MATCH", "basis": "SEMANTIC_MATCH" },
+      { "id": "manufacture_date", "status": "NOT_APPLICABLE", "basis": "NOTICE_UNUSED" },
+      { "id": "extra_id", "status": "NOT_APPLICABLE", "basis": "NOTICE_UNUSED" }
+    ],
+    "subject_hash": "f2c428432ccd2efab53eabf8459e0b0a7a517c5a914dba960bb43d07fde45ecf",
+    "input_hash": "936e118099c6a7a5403b32d5b94f72e345d94c7b312359955e56889797722bbf",
+    "content_hash": "7eb2b1b29ceeade5e522a049a4d07a6b352d03ede8d301182c5b04ab2213d8b5"
+  },
+  "transactions": {
+    "deployment": "0xd74d65abeca7103db2a3c06ca1e6e83cf492652368d7a2db08f488a72de1c88e",
+    "registration": "0x4aa6f62c4983191278fe3902c1ccce82a69ffe7c8c5e69a84df395b50aed4a26",
+    "evaluation": "0x2837320c12a4d1ed51c4720bd45df298b9b9b985106373b30e1c4365c34ce3dd",
+    "replayRejected": "0x6f334dcce8afd387787a6e81393042c0877d3fb41f7161d9ebbb6db0e6259ffc"
+  },
+  "postReplay": {
+    "state": "QUARANTINED",
+    "attempt_count": 1,
+    "latest_attempt_id": "0059b0132c1f671b9686965eb493999651e29c56ef19f34e9f228e063d6dec71"
+  }
+}

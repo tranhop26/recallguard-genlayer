@@ -28,6 +28,7 @@ Observed Studionet lineage on 2026-08-25:
 |---|---|---|
 | historical, read-only | `0x008D2Bc8290d4762434A24c0197d534436543590` | HTML evidence endpoint was unavailable to validators |
 | historical, read-only | `0xfBE3A6D5d6036caC8fD67b68b1551dA9E08704E9` | machine-readable API was reachable, but evaluator bindings were still delegated to the LLM |
-| current frozen release | `0x4720DD6F312D481EB43Cc67F922572917e6a167f` | source/time/hash bindings and verdict derivation moved into deterministic contract code |
+| historical, read-only | `0x4720DD6F312D481EB43Cc67F922572917e6a167f` | v1 moved bindings and verdict derivation into deterministic code but live validators safely returned evaluation errors |
+| current frozen release | `0x84b1CD7fdacD5a02B99e1Fa09FDb2d884dc438e1` | v2 restricts LLM output to ordered semantic statuses, explicitly handles contradictions, and passed the live affected-product workflow |
 
-The cutover occurred at deployment transaction time `2026-08-25T13:09:52Z`. There is no state migration or upgrade link among these intentionally frozen contracts.
+The v2 cutover occurred at deployment transaction time `2026-08-25T15:13:38Z`. There is no state migration or upgrade link among these intentionally frozen contracts.
